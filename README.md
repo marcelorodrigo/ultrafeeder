@@ -4,6 +4,7 @@ A three-service docker-compose stack for [docker-adsb-ultrafeeder](https://githu
 
 Feeds: airplanes.live, adsb.fi, adsb.lol, Flightradar24, AirNav Radar, Planespotters, TheAirTraffic, AvDelphi, FlyItalyAdsB, PlaneTrack, planedata.io, map.flights, AvioADSB, Squawk, Ulster Radar, ADSBItalia.
 Web UI: tar1090 (port 8080), FR24 status (port 8754).
+MLAT is disabled across the stack (`ULTRAFEEDER_CONFIG` contains no `mlat` lines and AirNavRadar runs with `ENABLE_MLAT=false`), and UltraFeeder's healthcheck is disabled (`healthcheck: disable: true`), as upstream recommends for the Raspberry Pi 3.
 
 ## Prerequisites
 
@@ -194,6 +195,13 @@ RTL-SDR dongle
 │           │          ► theairtraffic.com │
 │           │          ► avdelphi.com      │
 │           │          ► flyitalyadsb.com  │
+│           │          ► planetrack.ai     │
+│           │          ► planedata.io      │
+│           │          ► map.flights       │
+│           │          ► avioadsb.org      │
+│           │          ► getsquawk.app     │
+│           │          ► ulsterradar.com   │
+│           │          ► adsbitalia.it     │
 │           │                              │
 │  tar1090 ──► web UI :8080               │
 │                                          │
