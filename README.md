@@ -179,47 +179,26 @@ ultrafeeder/
 
 ## Architecture
 
-```
-RTL-SDR dongle
-    │
-    ▼
-┌──────────────────────────────────────────┐
-│  ultrafeeder                             │
-│  ghcr.io/sdr-enthusiasts/docker-adsb-   │
-│  ultrafeeder:latest                      │
-│                                          │
-│  readsb ──► feeder ──► airplanes.live    │
-│           │          ► adsb.fi           │
-│           │          ► adsb.lol          │
-│           │          ► planespotters.net │
-│           │          ► theairtraffic.com │
-│           │          ► avdelphi.com      │
-│           │          ► flyitalyadsb.com  │
-│           │          ► planetrack.ai     │
-│           │          ► planedata.io      │
-│           │          ► map.flights       │
-│           │          ► avioadsb.org      │
-│           │          ► getsquawk.app     │
-│           │          ► ulsterradar.com   │
-│           │          ► adsbitalia.it     │
-│           │                              │
-│  tar1090 ──► web UI :8080               │
-│                                          │
-│  beast output :30005 ────────────────┐   │
-└──────────────────────────────────────│───┘
-                                       │
-                        ┌──────────────┴──────────────┐
-                        ▼                             ▼
-               ┌────────────────┐           ┌────────────────┐
-               │  fr24           │           │  airnavradar    │
-               │  docker-fligh-  │           │  docker-airnav- │
-               │  tradar24:latest│           │  radar:latest   │
-               │                 │           │                 │
-               │  reads beast    │           │  reads beast    │
-               │  from ultra-    │           │  from ultra-    │
-               │  feeder:30005   │           │  feeder:30005   │
-               │                 │           │                 │
-               │  feeds FR24     │           │  feeds AirNav   │
-               │  status :8754   │           │  Radar          │
-               └─────────────────┘           └─────────────────┘
+```mermaid
+flowchart LR
+    SDR["RTL-SDR dongle<br/>serial 1090"]
+
+    subgraph UF["ultrafeeder<br/>ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest"]
+        READSB["readsb"]
+        TAR1090["tar1090<br/>web UI :8080"]
+        AGG["ADSB aggregators<br/>airplanes.live · adsb.fi · adsb.lol<br/>planespotters.net · theairtraffic.com<br/>avdelphi.com · flyitalyadsb.com<br/>planetrack.ai · planedata.io<br/>map.flights · avioadsb.org<br/>getsquawk.app · ulsterradar.com<br/>adsbitalia.it"]
+        READSB --> TAR1090
+        READSB --> AGG
+    end
+
+    FR24["fr24<br/>docker-flightradar24:latest<br/>status page :8754"]
+    ANR["airnavradar<br/>docker-airnavradar:latest<br/>MLAT disabled"]
+    FR24_UP["Flightradar24"]
+    ANR_UP["AirNav Radar"]
+
+    SDR --> READSB
+    READSB -- "beast :30005" --> FR24
+    READSB -- "beast :30005" --> ANR
+    FR24 --> FR24_UP
+    ANR --> ANR_UP
 ```
