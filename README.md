@@ -2,7 +2,7 @@
 
 A three-service docker-compose stack for [docker-adsb-ultrafeeder](https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder), [docker-flightradar24](https://github.com/sdr-enthusiasts/docker-flightradar24), and [docker-airnavradar](https://github.com/sdr-enthusiasts/docker-airnavradar), deployed as an **Arcane Git-synced project from a public Git repo**.
 
-Feeds: airplanes.live, adsb.fi, adsb.lol, Flightradar24, AirNav Radar, Planespotters, TheAirTraffic, AvDelphi, FlyItalyAdsB.
+Feeds: airplanes.live, adsb.fi, adsb.lol, Flightradar24, AirNav Radar, Planespotters, TheAirTraffic, AvDelphi, FlyItalyAdsB, PlaneTrack, planedata.io, map.flights, AvioADSB, Squawk, Ulster Radar, ADSBItalia.
 Web UI: tar1090 (port 8080), FR24 status (port 8754).
 
 ## Prerequisites

@@ -12,7 +12,9 @@ services:
       - /opt/adsb/ultrafeeder/graphs1090:/var/lib/collectd
       - /proc/diskstats:/proc/diskstats:ro
     tmpfs:
-      - /run:exec,size=128M
+      - /run:exec,size=256M
+    healthcheck:
+      disable: true # Pi 3: healthchecks cause resource spikes that disrupt MLAT timing
     ports:
       - "8080:80"
     environment:
@@ -36,6 +38,13 @@ services:
         adsb,feed.theairtraffic.com,30004,beast_reduce_plus_out;
         adsb,data.avdelphi.com,24999,beast_reduce_plus_out;
         adsb,dati.flyitalyadsb.com,4905,beast_reduce_plus_out;
+        adsb,feed.planetrack.ai,30004,beast_reduce_plus_out;
+        adsb,feed.planedata.io,30004,beast_reduce_plus_out;
+        adsb,feed.map.flights,30004,beast_reduce_plus_out;
+        adsb,feed.avioadsb.org,30004,beast_reduce_plus_out;
+        adsb,feed.getsquawk.app,30004,beast_reduce_plus_out;
+        adsb,feed.ulsterradar.com,30004,beast_reduce_plus_out;
+        adsb,feed.adsbitalia.it,31108,beast_reduce_plus_out;
 
   fr24:
     image: ghcr.io/sdr-enthusiasts/docker-flightradar24:latest
@@ -43,6 +52,7 @@ services:
     restart: unless-stopped
     depends_on:
       - ultrafeeder
+    dns_search: . # works around a rare Docker/fr24feed connection bug
     ports:
       - "8754:8754"
     environment:
@@ -64,5 +74,6 @@ services:
       ALT: ${FEEDER_ALT_M}
       TZ: ${FEEDER_TZ:-Europe/Amsterdam}
       SHARING_KEY: ${AIRNAVRADAR_SHARING_KEY:-}
+      ENABLE_MLAT: "false"
     tmpfs:
       - /var/log
