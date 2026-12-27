@@ -1,6 +1,6 @@
 # UltraFeeder + FR24 — ADS-B Ground Station Stack
 
-A three-service docker-compose stack for [docker-adsb-ultrafeeder](https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder), [docker-flightradar24](https://github.com/sdr-enthusiasts/docker-flightradar24), and [docker-airnavradar](https://github.com/sdr-enthusiasts/docker-airnavradar), deployed as a **Portainer Stack from a public Git repo**.
+A three-service docker-compose stack for [docker-adsb-ultrafeeder](https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder), [docker-flightradar24](https://github.com/sdr-enthusiasts/docker-flightradar24), and [docker-airnavradar](https://github.com/sdr-enthusiasts/docker-airnavradar), deployed as an **Arcane Git-synced project from a public Git repo**.
 
 Feeds: airplanes.live, adsb.fi, adsb.lol, Flightradar24, AirNav Radar, Planespotters, TheAirTraffic, AvDelphi, FlyItalyAdsB.
 Web UI: tar1090 (port 8080), FR24 status (port 8754).
@@ -10,27 +10,25 @@ Web UI: tar1090 (port 8080), FR24 status (port 8754).
 - Raspberry Pi 3 (aarch64 / arm64) with Debian 13 or later
 - RTL-SDR dongle (verified: `0bda:2838`, serial `1090`)
 - Docker 29+ with Compose v5+
-- Portainer CE running locally (Stacks / Compose mode)
+- Arcane (v3) running locally with access to the Docker socket
 - Antenna connected, USB dongle plugged in
 - Your FR24 sharing key and AirNav Radar sharing key
 
-## Deploy via Portainer
+## Deploy via Arcane
 
-1. In Portainer, go to **Stacks → Add stack**.
-2. Under **Build method**, select **Repository**.
-3. Fill in:
-   - **Repository URL:** `https://github.com/marcelo/ultrafeeder.git`
-   - **Compose path:** `docker-compose.yml`
-   - **Reference:** `main` (or the branch you want)
-4. Click **Next**.
-5. In the **Environment variables** panel, set the values below (copy from `.env.example`).
-6. Click **Deploy the stack**.
+1. Go to **Git Syncs → Git Repositories** and click **Add Repository**. Set the URL to `https://github.com/marcelorodrigo/ultrafeeder.git`, name it, and leave **Authentication Type** as **None** (public repo). Save.
+2. Go to **Projects**, open the dropdown next to **Create Project**, and choose **From Git Repo**.
+3. Choose **Pull**, enter a **Sync Name** (this becomes the project name), leave **Target Type** as **Project** and **Project** as **Create a new project**.
+4. Pick the repository and **Branch** `master` (or the branch you want), and set **Compose File Path** to `docker-compose.yml`.
+5. Under **Environment Variables**, paste the `KEY=VALUE` lines from `.env.example` with your real values. These are merged over the repo's `.env` on every sync.
+6. Optional: enable **Auto Sync** and choose a **Redeploy Policy**.
+7. Click **Add Sync**, then click **Up** on the project to start it.
 
-> **Do NOT paste the compose file manually.** Git-based stacks allow you to redeploy by pulling the latest commit from Portainer.
+> **Do NOT paste the compose file manually.** Use Git Sync so you can redeploy by pulling the latest commit.
 
 ## Environment Variables
 
-Set these in the Portainer stack Environment panel. All have safe defaults — the stack boots even before you fill them in — but **the values marked REQUIRED must be set before feeds will work**.
+Set these in the Git Sync's **Environment Variables** field (or in the project's `.env` in the Arcane workspace). **The values marked REQUIRED must be set or the stack will not start.**
 
 | Variable | Default | Required | Description |
 |----------|---------|----------|-------------|
@@ -38,7 +36,7 @@ Set these in the Portainer stack Environment panel. All have safe defaults — t
 | `FEEDER_TZ` | `Europe/Amsterdam` | No | Container timezone |
 | `FEEDER_LAT` | `51.505` | **YES** | Latitude — placeholder, must override with real value |
 | `FEEDER_LONG` | `5.391` | **YES** | Longitude — placeholder, must override with real value |
-| `FEEDER_ALT_M` | `10` | Yes | Altitude in metres above ground |
+| `FEEDER_ALT_M` | `10` | Yes | Altitude in metres above mean sea level |
 | `ADSB_SDR_SERIAL` | `1090` | Yes | RTL-SDR iSerial — verify with `lsusb -v -d 0bda:2838 \| grep iSerial` |
 | `ADSB_SDR_PPM` | `0` | No | Frequency correction — set to 0, tune later if needed |
 | `READSB_GAIN` | `auto` | No | RF gain: `auto` or a numeric value (e.g. `49.6`) |
@@ -52,7 +50,7 @@ Set these in the Portainer stack Environment panel. All have safe defaults — t
 # On the Pi
 uuidgen
 # Example output: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-# Copy this into the MULTIFEEDER_UUID field in Portainer
+# Copy this into the MULTIFEEDER_UUID variable in Arcane
 ```
 
 ## Ports
@@ -71,17 +69,17 @@ After deploying, wait **2–3 minutes** for readsb to lock the SDR and connect t
 ### 1. Logs — no errors
 
 ```bash
-# In Portainer: click the ultrafeeder container → Logs
+# In Arcane: Containers → ultrafeeder → Logs
 # You should see:
 #   readsb: device opened successfully
 #   ULTRAFEEDER_CONFIG: adsb,feed.airplanes.live,30004 ...
 
-# Click the fr24 container → Logs
+# In Arcane: Containers → fr24 → Logs
 # You should see:
 #   [fr24] connection established to ultrafeeder:30005
 #   [fr24] sharing data to FlightRadar24
 
-# Click the airnavradar container → Logs
+# In Arcane: Containers → airnavradar → Logs
 # You should see:
 #   Connection established to ultrafeeder:30005
 #   Connection with AirNav Radar server OK! Key accepted
@@ -140,7 +138,7 @@ Same as fr24 — normal for the first 1–2 minutes. If it persists after 5 minu
 docker logs airnavradar 2>&1 | tail -20
 ```
 
-Also verify `AIRNAVRADAR_SHARING_KEY` is set in the Portainer environment panel.
+Also verify `AIRNAVRADAR_SHARING_KEY` is set in the Arcane environment variables.
 
 ### Wrong serial / multiple dongles
 
@@ -150,23 +148,23 @@ If you have more than one RTL-SDR, find the correct serial:
 lsusb -v -d 0bda:2838 | grep iSerial
 ```
 
-Set `ADSB_SDR_SERIAL` in the Portainer environment panel to match.
+Set `ADSB_SDR_SERIAL` in the Arcane environment variables to match.
 
 ### Feeder not showing on aggregator dashboards
 
 - Verify `FEEDER_LAT` / `FEEDER_LONG` / `FEEDER_ALT_M` are set to real values (not placeholders).
-- Verify `FR24_SHARING_KEY` and `AIRNAVRADAR_SHARING_KEY` are set in the panel.
+- Verify `FR24_SHARING_KEY` and `AIRNAVRADAR_SHARING_KEY` are set in the environment variables.
 - Wait 15 minutes — some dashboards update on a delay.
 
 ## Updating
 
-### Stack image updates (manual)
+### Image updates (manual)
 
-In Portainer, open the stack → **Editor** → **Repull image and redeploy**. This pulls the latest image tag and recreates the containers.
+In Arcane, open the project and click **Redeploy**. This pulls the latest images and recreates the containers.
 
 ### Compose file updates (from Git)
 
-If you push a change to the compose file (e.g. adding a feeder), in Portainer go to the stack → **Editor** → **Save and redeploy**. Portainer pulls the latest commit from the repo.
+If you push a change to the compose file (e.g. adding a feeder), open the project in Arcane and click **Sync from Git**, then **Redeploy** if the redeploy policy did not do it for you.
 
 ## File Structure
 
